@@ -2156,6 +2156,9 @@ const App = {
     document.body.appendChild(b);
   },
 
+  /** Chỉ đúng với KTCN-demo.html (có fixtures nhúng): dùng để ẩn bớt tài khoản/menu khi gửi khách. */
+  ban1() { return !!document.getElementById('mock-fixtures'); },
+
   /* ---------- đăng nhập ---------- */
   async showLogin(msg) {
     this.user = null; clearInterval(this._poll);
@@ -2171,7 +2174,8 @@ const App = {
       try { const r = await API.post('/api/auth/login', v, { silent: true, noAuth: true }); API.setToken(r.token); this.setUser(r); await this.loadLookup(); if (!location.hash || location.hash === '#/') location.hash = '#/'; this.route(); this.poll(); }
       catch (err) { $('#lerr').textContent = err.message; } });
     try {
-      const acc = await API.get('/api/auth/demo-accounts', null, { silent: true, noAuth: true });
+      let acc = await API.get('/api/auth/demo-accounts', null, { silent: true, noAuth: true });
+      if (this.ban1()) acc = acc.filter(x => x.username === 'tp'); // bản demo đưa khách: chỉ 1 tài khoản
       $('#demo').innerHTML = acc.map(a => `<button type="button" data-u="${esc(a.username)}"><b>${esc(a.ho_ten)}</b><small>${esc(a.role_ten)} · ${esc(a.username)}</small></button>`).join('');
       $('#demo').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (!b) return; f.username.value = b.dataset.u; f.password.value = 'Demo@123'; f.requestSubmit(); });
     } catch { /* ẩn nếu tắt chế độ demo */ }
@@ -2211,6 +2215,7 @@ const App = {
     const u = this.user; const groups = {};
     this.pages.filter(p => p.nav && this.can(p.cap)).forEach(p => (groups[p.group || 'Khác'] = groups[p.group || 'Khác'] || []).push(p));
     const order = [...this.GROUPS, ...Object.keys(groups).filter(g => !this.GROUPS.includes(g))];
+    if (this.ban1()) ['Đơn thư', 'Điều hành nội bộ', 'Tra cứu & báo cáo', 'Tích hợp', 'Quản trị hệ thống'].forEach(g => delete groups[g]);
     const nav = order.filter(g => groups[g]).map(g => `<div class="nav-grp">${esc(g)}</div>${groups[g].sort((a, b) => (a.order || 50) - (b.order || 50)).map(p => `<a href="#${p.path}">${Icon(p.icon || 'file')}<span>${esc(p.navTitle || p.title)}</span><span class="cnt hide" data-badge="${p.path}"></span></a>`).join('')}`).join('');
     document.getElementById('root').innerHTML = `<div class="app"><aside class="side" id="side"><div class="brand"><div class="logo">${Icon('shield', 'lg')}</div><div><b>KTCN Xây dựng</b><span>Sở Xây dựng TP.HCM</span></div></div><nav class="nav">${nav}</nav><div class="side-foot">Phòng Kiểm tra chuyên ngành<br>${esc(u.don_vi ? u.don_vi.ten : '')}</div></aside>
       <div class="main"><header class="top"><button class="icon-btn menu-btn" id="burger">${Icon('menu')}</button><div class="crumb" id="crumb"></div><div class="sp"></div>
