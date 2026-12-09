@@ -2213,7 +2213,7 @@ const App = {
   layout() {
     if ($('#content')) return;
     const u = this.user; const groups = {};
-    this.pages.filter(p => p.nav && this.can(p.cap)).forEach(p => (groups[p.group || 'Khác'] = groups[p.group || 'Khác'] || []).push(p));
+    this.pages.filter(p => p.nav && this.can(p.cap) && !(this.ban1() && p.path === '/ke-hoach-cong-tac')).forEach(p => (groups[p.group || 'Khác'] = groups[p.group || 'Khác'] || []).push(p));
     const order = [...this.GROUPS, ...Object.keys(groups).filter(g => !this.GROUPS.includes(g))];
     if (this.ban1()) ['Đơn thư', 'Điều hành nội bộ', 'Tra cứu & báo cáo', 'Tích hợp', 'Quản trị hệ thống'].forEach(g => delete groups[g]);
     const nav = order.filter(g => groups[g]).map(g => `<div class="nav-grp">${esc(g)}</div>${groups[g].sort((a, b) => (a.order || 50) - (b.order || 50)).map(p => `<a href="#${p.path}">${Icon(p.icon || 'file')}<span>${esc(p.navTitle || p.title)}</span><span class="cnt hide" data-badge="${p.path}"></span></a>`).join('')}`).join('');
